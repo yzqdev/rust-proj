@@ -1,0 +1,42 @@
+[workspace]
+members = ["core"]
+resolver = "3"
+
+[package]
+name = "termlauncher"
+version = "1.0.0"
+description = "Windows 工作区管理与 Windows Terminal 命令启动平台（Tauri 2 版）"
+authors = ["TermLauncher"]
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "termlauncher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+# 业务逻辑测试位于 termlauncher-core（Tauri 测试二进制在 Windows 上无法加载 WebView2 入口点）。
+test = false
+
+[[bin]]
+name = "termlauncher"
+path = "src/main.rs"
+test = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+termlauncher-core = { path = "core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

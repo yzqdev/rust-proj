@@ -1,0 +1,34 @@
+{
+  "name": "gacha-tool",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:unpacked": "tauri build --no-bundle",
+    "build:win:unpacked": "tauri build --no-bundle"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@element-plus/icons-vue": "^2.3.1",
+    "echarts": "^5.6.0",
+    "element-plus": "^2.9.0",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@tauri-apps/cli": "2.12.6",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^6",
+    "vue-tsc": "^3.3.12"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

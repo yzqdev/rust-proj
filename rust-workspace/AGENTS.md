@@ -1,4 +1,4 @@
-AI Workspace Version: 1.1.5
+AI Workspace Version: 1.1.7
 
 # Rust AI 开发工作区
 
@@ -13,7 +13,7 @@ AI Workspace Version: 1.1.5
 
 ## Technology Stack
 
-- Rust 1.99.1 stable（x86_64-pc-windows-msvc），cargo 1.99.1（本机实测）
+- Rust 1.100.0 stable（x86_64-pc-windows-msvc），cargo 1.100.0（本机实测）
 - 默认 Edition：Rust 2024；兼容说明见 [.agents/docs/toolchain.md](.agents/docs/toolchain.md)
 - 已安装目标：`x86_64-pc-windows-msvc`、`wasm32-unknown-unknown`
 - 本机脚本入口：PowerShell 7.6.9（`pwsh`）；Shell 为 Git Bash
@@ -78,9 +78,19 @@ AI Agent 开始处理项目任务时，需要先读取 `AGENTS.md`。读取完�
 
 其中 `X.Y.Z` 取自 `AGENTS.md` 首行版本行；版本行缺失或格式错误时，输出原文“我已经读取了AGENTS.md,并且会遵守规则”（不带版本段），不得编造版本号。
 
-### 规则二：坑记录（known-issues.md）
+### 规则二：持续记录坑与长期知识（known-issues.md / MEMORY.md）
 
-开发过程中遇到坑（环境问题、依赖冲突、隐蔽的配置要求、容易复发的 Bug、反直觉的工具或 API 行为等）并确认原因或解决方式后，把“现象、原因、解决方式”记录到 `.agents/memory/known-issues.md`；该文件不存在时创建。开始新任务前先查看该文件，避免重复踩坑。
+开发过程中遇到坑（环境问题、依赖冲突、隐蔽的配置要求、容易复发的 Bug、反直觉的工具或 API 行为等）并确认原因或解决方式后，及时把“现象、原因、解决方式”记录到记忆根目录的 `known-issues.md`；产生具有长期价值的结论、技术选型、架构约定、用户偏好或已验证经验时，及时记录到记忆根目录的 `MEMORY.md`。文件不存在时创建。开始新任务前先查看这两个文件，避免重复踩坑与重复决策。
+
+- **持续记录，不等交接**：只要当前对话产生了值得长期保留的信息，就立即判断归属并写入；不得只依赖 `session-handoff` 或任务结束时的统一整理。
+- **记忆根解析**：执行过 `setup-projects` 且当前任务能唯一匹配 `projects/INDEX.md` 中的项目时，记忆根为 `projects/<项目标识>/`；否则为 `.agents/memory/`。
+  - 项目级文件：`projects/<项目标识>/known-issues.md`、`MEMORY.md`、`current-task.md`。
+  - 工作区级内容（环境、gen-skill 规则、AI 工作区自身）的坑与约定始终写 `.agents/memory/`，不下沉到项目目录。
+- **读取顺序**：先读 `.agents/memory/` 的共享内容，再读项目级文件；项目级与工作区级冲突时以项目级为准，但不得违反工作区级安全规则（Git、环境、产物管理）。
+- **分工**：`known-issues.md` 记“别再踩这个坑”（现象、原因、解决方式、规避方法、未解决风险）；`MEMORY.md` 记“以后都该这么做”（长期知识、项目背景、重要决策、技术约定、用户偏好、经验总结）。两者不混用。
+- **写入门槛**：只写有长期复用价值的内容；聊天内容、当前任务临时状态、一次性调试信息、可直接从源码获得的信息、大量代码、密码与密钥不写入。
+- **查重与更新**：先检查已有条目，有则更新或修订，不重复添加；结论被推翻时修改旧条目并说明取代关系。
+- **位置模糊时**：无法判断属于项目还是工作区时，先按工作区级写入并注明原因，或询问用户，不要猜测。
 
 ### 规则三：环境约束（.agents/docs/environment.md）
 
@@ -128,10 +138,18 @@ AI Agent 开始处理项目任务时，需要先读取 `AGENTS.md`。读取完�
 
 ### 规则六：中间产物管理（.agents/docs/artifact_guide.md）
 
-开发过程中产生的中间产物（解压源码、辅助脚本、临时文件、分析报告、缓存等）必须按 .agents/docs/artifact_guide.md 的规范集中管理，禁止散落在项目根目录、源码目录等无关位置；一次性临时文件在任务结束后必须清理，可复用资源不得随意删除。
+开发过程中产生的中间产物（解压源码、辅助脚本、临时文件、分析报告、缓存等）必须按 .agents/docs/artifact_guide.md 的规范集中管理，禁止散落在项目根目录、源码目录等无关位置；一次性临时文件在任务结束后必须清理，可复用资源不得随意删除,禁止执行cargo clean。
 
 - 中间产物统一放入项目根目录 `.ai-workspace/`（extracted / scripts / temp / reports / cache），按类型归位。
 - 一次性临时脚本用完必须清理；可复用脚本、第三方参考源码长期保留，不得误删。
 - `.ai-workspace/` 必须被 `.gitignore` 忽略，并用 `git check-ignore` 验证。
 - 首次应用时按 artifact_guide.md 第四节做一次全面整理；日常开发按第五节持续遵守。
 - 对无法确认用途的文件保留原位并记录原因，不做危险清理。
+
+### 规则七：会话交接（.agents/commands/session-handoff.md）
+
+- 长会话、一个完整任务阶段结束或准备切换独立任务时，阅读并按 `.agents/commands/session-handoff.md` 生成任务交接记录。
+- 用户要求“检查是否需要交接”时，只按该 command 的检查模式评估并给出结论，不写入任何文件。
+- 交接只负责 `current-task.md`（当前进展、未完成任务、关键上下文、下一步计划）；`known-issues.md` 与 `MEMORY.md` 的更新由规则二在对话过程中持续完成，交接时只做遗漏检查。
+- 记忆根解析与规则二一致：启用了 `projects/` 多项目结构且能唯一匹配项目时，`current-task.md` 写入 `projects/<项目标识>/`，否则写 `.agents/memory/`。
+- 交接记录只描述当前可继续执行的状态，不复制完整对话历史或原始日志。

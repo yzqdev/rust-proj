@@ -1,0 +1,16 @@
+[package]
+name = "json2toml"
+description = "CLI for converting JSON files or stdin into TOML."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "json2toml"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+json-to-toml-core.workspace = true

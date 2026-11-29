@@ -1,0 +1,1 @@
+{"name":"示例项目","version":"1.0.0","enabled":true,"database":{"host":"localhost","port":3306},"tags":["中文","wasm"],"users":[{"name":"张三","admin":true},{"name":"李四","admin":false}]}

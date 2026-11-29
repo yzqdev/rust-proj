@@ -1,0 +1,34 @@
+{
+  "name": "termlauncher",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "preview": "vite preview",
+	 "tauri:unpacked": "tauri build --no-bundle",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-dialog": "~2.8.4",
+    "element-plus": "^2.14.8",
+    "lucide-vue-next": "^0.577.0",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.5"
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "fnbt"
+version = "1.0.0"
+edition = "2021"
+description = "Rust port of the fNbt library from nbt-studio (Minecraft NBT editing)"
+
+[dependencies]
+flate2 = "1"
+regex = "1"

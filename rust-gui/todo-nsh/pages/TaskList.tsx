@@ -3,11 +3,13 @@ import { List, signal, Text, View } from "nsh";
 import { Button, Input, NavPage } from "nsh/base";
 import { Header } from "../components/Header";
 import { nav } from "../nav";
+import { allSettings } from "../settings";
 import { addTask, allTasks, openCount } from "../store";
 
 export function TaskList() {
   // Transient view state belongs to the page that renders it.
   const draft = signal("");
+  const visibleTasks = () => allTasks().filter((task) => allSettings().showCompleted || !task.done);
   const submit = () => {
     addTask(draft());
     draft.set("");
@@ -31,8 +33,13 @@ export function TaskList() {
             <Text class="text-primary-foreground">Add</Text>
           </Button>
         </View>
-        <Text class="text-muted-foreground">{openCount()} open</Text>
-        <List each={allTasks()} keyExtractor={(task) => String(task.id)} estimatedItemSize={48} class="flex-1">
+        <View class="flex-row items-center justify-between gap-2">
+          <Text class="text-muted-foreground">{openCount()} open</Text>
+          <Button onPress={() => nav.push({ name: "settings" })} class="rounded-(--radius) border border-border px-3 py-1 active:opacity-60">
+            <Text class="text-foreground">Settings</Text>
+          </Button>
+        </View>
+        <List each={visibleTasks()} keyExtractor={(task) => String(task.id)} estimatedItemSize={48} class="flex-1">
           {/* A cell shows other rows as it is reused: read the item where it is used, keep no state here. */}
           {(task) => (
             <Button

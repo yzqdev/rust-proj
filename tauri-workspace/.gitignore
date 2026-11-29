@@ -1,0 +1,15 @@
+# AI 中间产物
+.ai-workspace/
+
+# 依赖与构建产物（若在本工作区内创建示例项目）
+node_modules/
+dist/
+src-tauri/target/
+target/
+*.log
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

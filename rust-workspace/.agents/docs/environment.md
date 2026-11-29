@@ -1,6 +1,6 @@
 # 本机执行环境（AI Agent 环境参考）
 
-快照日期：2026-10-25（经 environment-audit 扫描复核并更新 pwsh/Rust/pnpm 版本）；2026-11-07 实测更新 Node/pnpm/npm（用户升级 pnpm 12.18.0，pnpm 6 曾与 Node 26 不兼容）；2026-11-25 实测更新 uv/dotnet/pwsh。2026-11-27 生成本工作区时复核：rustc 1.99.1、cargo 1.99.1、pwsh 7.6.9、Rust 目标 `wasm32-unknown-unknown` 已安装。
+快照日期：2026-10-25（经 environment-audit 扫描复核并更新 pwsh/Rust/pnpm 版本）；2026-11-07 实测更新 Node/pnpm/npm（用户升级 pnpm 12.18.0，pnpm 6 曾与 Node 26 不兼容）；2026-11-25 实测更新 uv/dotnet/pwsh。2026-11-27 生成本工作区时复核：rustc 1.100.0、cargo 1.100.0、pwsh 7.6.9、Rust 目标 `wasm32-unknown-unknown` 已安装。
 
 本文档描述 AI Agent 执行任务时所处的本机环境。开始任务前必须先阅读本文档，并严格按照其中描述的环境执行；不得忽略环境约束，不得自行假设不存在的工具或配置。
 
@@ -25,7 +25,7 @@
 | Java | 多版本 JDK 集中在 `%USERPROFILE%\.jdks\`（即 `C:\Users\yanni\.jdks\`：jdk-11/17/21/25、zulu-17/21、graalvm-17、jbr-17/21/25 等）；`JAVA_HOME` 当前指向 `~\.jdks\jbr-25.0.4.1`（JetBrains Runtime，非正式 JDK 发行版）；Maven 3.9.16（scoop）、Kotlin 2.4.20 可用；Gradle 不在 PATH（项目走 wrapper），缓存目录由 `GRADLE_USER_HOME=F:\deps\.gradle` 指定 |
 | Node 生态 | Node 26.13.0 / npm 11.20.0 / pnpm 12.18.0 / yarn 4.18.1；另有 Bun 1.4.2、Deno 2.8.3 |
 | Python | 3.13.15；uv 0.13.10 |
-| Rust | 1.99.1 stable（x86_64-pc-windows-msvc），cargo 1.99.1 |
+| Rust | 1.100.0 stable（x86_64-pc-windows-msvc），cargo 1.100.0 |
 | Go | 1.27.1 (windows/amd64) |
 | PHP | 8.5.10 (NTS, Visual C++ 2022 x64) + Composer 2.10.3 |
 | C/C++ | MinGW GCC/G++ 16.2.0（MinGW-Builds） |
@@ -56,7 +56,7 @@
 | Flutter / Dart | Flutter 3.50.0 stable（`F:\flutter`）/ Dart 3.14.0 | DevTools 2.61.0 |
 | Android SDK | android-19 ～ 36 + 37.0；build-tools 28.0.3 ～ 36.0.0 + 36.1.0-rc1 | `ANDROID_HOME=C:\Users\yanni\AppData\Local\Android\Sdk` |
 | Python | 3.13.15 | 配 uv 0.13.10 |
-| Rust | 1.99.1 stable（x86_64-pc-windows-msvc） | cargo 1.99.1；已安装目标 `x86_64-pc-windows-msvc`、`wasm32-unknown-unknown` |
+| Rust | 1.100.0 stable（x86_64-pc-windows-msvc） | cargo 1.100.0；已安装目标 `x86_64-pc-windows-msvc`、`wasm32-unknown-unknown` |
 | Go | 1.27.1 (windows/amd64) | |
 | PHP | 8.5.10 (NTS, VC++ 2022 x64) | 配 Composer 2.10.3 |
 | C/C++ | MinGW GCC/G++ 16.2.0 | MinGW-Builds |

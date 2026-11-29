@@ -1,0 +1,139 @@
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+  background: var(--el-bg-color);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.menubar {
+  border-bottom: 1px solid var(--el-border-color-light);
+}
+
+.menubar-spacer {
+  flex: 1;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--el-border-color-light);
+  flex-wrap: wrap;
+}
+
+.doc-tabs {
+  flex: 1;
+  min-width: 200px;
+}
+
+.batch-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--el-color-primary-light-9);
+  border-bottom: 1px solid var(--el-border-color-light);
+  font-size: 13px;
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.tree-pane {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-pane {
+  width: 360px;
+  border-left: 1px solid var(--el-border-color-light);
+  padding: 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--el-text-color-secondary);
+}
+
+.tree-container {
+  flex: 1;
+  overflow: auto;
+}
+
+.node-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.node-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.node-name {
+  color: var(--el-text-color-primary);
+}
+
+/* container/array counts keep a slightly dimmer tone like the original */
+.node-value {
+  color: var(--el-text-color-regular);
+  font-family: Consolas, monospace;
+}
+
+/* WinForms-style indentation guide lines */
+.tree-container .el-tree-node {
+  position: relative;
+}
+
+.tree-container .el-tree-node__children .el-tree-node::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dotted var(--el-border-color);
+}
+
+.snbt-box {
+  font-family: Consolas, monospace;
+  font-size: 12px;
+}
+
+.statusbar {
+  border-top: 1px solid var(--el-border-color-light);
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}

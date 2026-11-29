@@ -35,3 +35,18 @@ test("removing asks first, and only Remove removes", async () => {
   await app.waitFor("Read the coding guides", { state: "gone" });
   expect(app.dialogs().length).toBe(1);
 });
+
+test("settings can hide completed tasks", async () => {
+  const app = await open("./App.tsx", {
+    storage: {
+      todos: '[{"id":1,"title":"Done task","done":true},{"id":2,"title":"Open task","done":false}]',
+    },
+  });
+  await app.waitFor("Done task");
+  await app.press("text:Settings");
+  await app.waitFor("id:show-completed-switch");
+  await app.press("id:show-completed-switch");
+  await app.back();
+  await app.waitFor("Open task");
+  expect(app.count("text:Done task")).toBe(0);
+});

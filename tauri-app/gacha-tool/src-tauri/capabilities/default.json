@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "GachaTool 主窗口默认权限（业务能力均走 ipc_invoke 自定义命令）",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "dialog:default",
+    "clipboard-manager:default",
+    "opener:default"
+  ]
+}

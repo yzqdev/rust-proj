@@ -3,13 +3,15 @@ import { mount, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { NavStack } from "nsh/base";
 import { nav } from "./nav";
+import { loadSettings } from "./settings";
 import { loadTasks } from "./store";
 import { TaskDetail } from "./pages/TaskDetail";
 import { TaskList } from "./pages/TaskList";
+import { SettingsPage } from "./pages/SettingsPage";
 
 function App() {
   const ready = signal(false);
-  void loadTasks().then(() => ready.set(true));
+  void Promise.all([loadTasks(), loadSettings()]).then(() => ready.set(true));
   return (
     <View class="flex-1 bg-background">
       <If when={ready()}>
@@ -20,6 +22,8 @@ function App() {
                 return <TaskList />;
               case "task":
                 return <TaskDetail id={route.id} />;
+              case "settings":
+                return <SettingsPage />;
             }
           }}
         </NavStack>

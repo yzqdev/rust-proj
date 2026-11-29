@@ -1,0 +1,18 @@
+[package]
+name = "textkit"
+description = "Small text processing CLI: reverse, count, slug."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "textkit"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+md-5.workspace = true
+memmap2.workspace = true
+unicode-segmentation = "1"
