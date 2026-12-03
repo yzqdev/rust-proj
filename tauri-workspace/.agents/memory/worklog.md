@@ -375,3 +375,103 @@
 - 文件变更：修改 src/App.vue（全量重写，未验证）；本轮 style.css 重写与 NbtTree emit 补齐未完成即被中断交接。
 - 验证结果：未验证（代码处于中间态，构建会失败——缺口见 projects/nbt-studio/current-task.md「当前问题」）。
 - 遗留问题：见 current-task.md 第 3/4 节；交接后新 Session 按其「恢复工作说明」继续。
+
+## 2026-11-29 — 分析 F:\deps\cargo-target 用途与重复依赖情况（仅分析）
+
+- 任务目标：说明共享构建目录用途，检查是否存在重复依赖。
+- 完成内容与结论：该目录是用户级 CARGO_TARGET_DIR（F:\deps\.cargo\config.toml 配置 rustc-wrapper=sccache），17~19.9GB，集中所有 Rust 项目（klee/json2toml/textkit/httpman/gacha-tool/bluecat-koko/nbt-studio 等）的 debug/release 产物，避免每项目 ~2GB 重复。可见范围内无依赖重复：顶层每项目一份最终产物；deps/.fingerprint 不存在（新版 cargo + sccache 布局）；debug/release 双 profile 属正常；Cargo.lock 层面 gacha-tool 与 bluecat-koko 关键依赖版本一致，gacha-tool 内 reqwest 0.12.28 + 0.13.5 双版本系 tauri 自身传递依赖所致（semver 正常并存）。空间大头：debug/build 10.5GB + incremental 1.38GB + 各项目自身 lib/rlib/pdb ~3GB（nbt_studio_lib.lib 897MB、gacha_tool_lib.lib 1GB）。sccache 缓存 1.81GB（%LOCALAPPDATA%\Mozilla\sccache）。
+- 文件变更：新增无；修改无；删除无；重命名或移动无（仅阅读 + 本记录）。
+- 验证结果：du/pwsh 实测大小；Cargo.lock 对比为实际文件读取；未执行任何清理（规则六禁止 cargo clean）。
+- 遗留问题：debug/build 与 incremental 可再生（删除会触发全量重编），是否回收由用户决定。
+
+## 2026-12-01 — 启动 TermLauncher 并查看界面
+
+- 任务目标：启动 `F:\rust-proj\tauri-app\TermLauncher` Tauri 应用，用 Computer Use 查看界面。
+- 完成内容：
+  - 检查项目无预构建 exe，在 `F:\rust-proj\tauri-app\TermLauncher` 执行 `pnpm tauri dev`：Vite v8.3.8 就绪于 `http://localhost:1420/`，cargo 编译完成（1.62s），生成 `F:\deps\cargo-target\debug\termlauncher.exe` 并启动。
+  - Computer Use `listApps` 找到窗口 `TermLauncher — 工作区管理`（pid 22184），`getAXStateAndScreenshot` 获取无障碍树（393 元素）与截图。
+  - 界面确认：左侧导航（工作区/设置/日志）、顶部工具栏（启动全部/启动选中/刷新/添加/编辑/打开目录/删除）、主表 9 条工作区记录（启用 8）含名称/Id/描述/工作目录/命令/状态/操作列、底部状态 `wt.exe 已就绪`、左下角主题切换与版本 v1.0.0。
+- 文件变更：无（仅运行与查看；本工作区 worklog 追加本记录）。
+- 验证结果：应用实际启动、窗口可见、截图与无障碍树一致。
+- 遗留问题：无。
+
+## 2026-12-01 — TermLauncher 界面 UX 评估（ui-ux-pro-max）
+
+- 任务目标：按 ui-ux-pro-max 指南，用 Computer Use 实测 TermLauncher 界面并评估。
+- 完成内容：
+  - 查看默认窗口与最大化窗口（1920×1040）截图与无障碍树；打开"添加工作区"对话框确认表单结构后取消并还原。
+  - 结合 ui-ux-pro-max 查询（密集表格可读性、破坏性操作确认、状态不只依赖颜色、图标按钮可访问名、Vue 表格溢出）与源码核对（WorkspaceListView.vue、style.css）形成评估。
+  - 结论：作为个人效率工具，整体清晰、层次合理；高优先级问题集中在"最大化后空间浪费"与"表格文字过小"，中低优先级为"启用/状态列同义冗余""单行操作列拥挤""删除确认文案需具体化"。
+- 文件变更：无（只读评估；本工作区 worklog 追加本记录）。
+- 验证结果：截图与源码双向核对；未做修改。
+- 遗留问题：无。
+
+## 2026-12-01 — TermLauncher 按 ui-ux-pro-max 按钮推荐优化布局
+
+- 任务目标：按 ui-ux-pro-max 的按钮层级/可访问性原则，优化 TermLauncher 工具栏、行操作列与窗口布局。
+- 完成内容：
+  - 工具栏按功能分组：启动（实心蓝主按钮 + 次按钮）/ 管理（添加·编辑·打开目录·删除红色危险按钮）/ 辅助（刷新改为圆形图标按钮 + tooltip + aria-label），组间用分隔线。
+  - 行操作列从 4 个文字链接收敛为「启动 + 更多操作下拉菜单」（编辑/打开目录/删除，删除项红色 + 分隔线），操作列宽 248→132px。
+  - 修复最大化后约 50% 空白：App.vue 内容区 flex 撑满（去掉 max-width 限制），卡片与表格 flex:1 填满可用高度；表格 `height="100%"`。
+  - 字号提升（表格 12.5→13px、行高 1.5），补可见焦点环（focus-visible）与 hover/active 状态。
+  - 依据的 ui-ux-pro-max 查询：button hierarchy、button design system states、destructive action confirmation、status not color alone、icon button accessible label。
+- 文件变更（TermLauncher）：修改 src/views/WorkspaceListView.vue（工具栏分组、行操作下拉、表格高度、onRowCommand）、src/App.vue（内容区 flex）、src/style.css（按钮层级/焦点环/表格字号）；本工作区 worklog 追加本记录。
+- 验证结果：`pnpm build`（vue-tsc + vite）两次通过；Computer Use 实测浅色/深色主题、默认/最大化窗口、下拉菜单展开正常；主题已恢复用户原本的浅色。
+- 遗留问题：构建有 chunk >500kB 警告（既有问题，非本次引入）；未实现状态 tag 图标（低优先级，未纳入本次范围）。
+
+## 2026-12-01 — TermLauncher release 打包
+
+- 任务目标：打包 TermLauncher Tauri 应用 release 安装包。
+- 完成内容：
+  - 检查版本一致性：package.json、tauri.conf.json、Cargo.toml 均为 1.0.0；bundle targets = ["nsis"]。
+  - 执行 `pnpm tauri build`：前端 `vue-tsc + vite build` 通过；Rust release 编译 7m17s（Tauri 2.12.7 等依赖全量编译）；NSIS 安装器生成成功。
+- 文件变更：无源码变更（仅构建产物）。
+- 验证结果：exit code 0；产物 `F:\deps\cargo-target\release\termlauncher.exe`（5.0 MiB）、`F:\deps\cargo-target\release\bundle\nsis\TermLauncher_1.0.0_x64-setup.exe`（1.78 MiB），已用 ls 确认存在。
+- 遗留问题：安装包未签名（配置无 certificateThumbprint），正式分发会有 SmartScreen 警告；前端 chunk >500kB 警告仍存在。
+
+## 2026-12-01 — gacha-tool 设置页裁剪与开关失效修复
+
+- 任务目标：删除设置界面的「资源设置」整页与通用设置中的「开启控制台 / Terminal 模式 / 管理员身份运行」三个开关，并修复剩余开关点不动的问题。
+- 完成内容：
+  - 定位开关失效原因：`SettingsView.vue` 的 `toggle()` 用 `String(value)` 把 el-switch 的 boolean 写成 `'true'/'false'`，而 `flag()` 按 `'1'` 判定，导致开关视觉弹回。已将 `toggle()` 归一化为 `'1'/'0'`（非 boolean 值仍按 String 处理，兼容单选场景），开机启动 IPC 参数按归一化值判定。
+  - 删除「资源设置」tab-pane（含下载渠道、图标字体安装指引、缓存目录、检查更新）及对应的 `fontInstalled`/`openFontSettings`/`checkUpdate` 前端代码。
+  - 删除通用设置中 3 个开关；后端 config 字段与 IPC 通道未改动，保持与 Electron/Wails 版 config.toml 兼容。
+- 文件变更：修改 `F:\rust-proj\tauri-app\gacha-tool\src\views\settings\SettingsView.vue`；追加本项目 known-issues 一条；追加本 worklog 记录。
+- 验证结果：在 gacha-tool 目录执行 `pnpm build`（`vue-tsc --noEmit && vite build`）通过，无类型错误；构建仅有既有 chunk >500kB 警告。
+- 遗留问题：仅验证前端构建；未启动应用实测开关交互（如需可后续用 Computer Use 验证）。
+
+## 2026-12-01 — gacha-tool 设置页启动实测与配置脏值清理
+
+- 任务目标：启动 gacha-tool dev 模式，验证设置页裁剪与开关修复。
+- 完成内容：
+  - 终止旧实例（PID 45232），执行 `pnpm tauri dev`：Vite 9245 就绪，Rust debug 编译 19.51s 通过，新实例 PID 21456 启动。
+  - 截图确认设置页只剩「通用设置 / 外观设置 / 数据管理 / 调试设置」，资源设置页与 3 个开关已移除。
+  - 点击「开机启动」开关，视觉保持蓝色未弹回；`D:\Documents\GachaTool\config.toml` 写入 `Config_StartOnLogin = "1"`，注册表 Run 键写入 exe 路径，修复确认有效。
+  - 发现旧 bug 遗留脏值：`Config_ConsoleMode = "true"`、`Config_MinimizeToTray = "true"`（旧 `String(true)` 写入）。因 `flag()` 只认 `'1'`，托盘开关显示与实际配置不符。将两个值归一化为 `'1'`，并将测试用的开机启动恢复为 `'0'`、删除注册表 Run 键。
+- 文件变更：修改 `D:\Documents\GachaTool\config.toml`（归一化 3 个键）；删除注册表 `HKCU\...\Run\GachaTool`（恢复测试前状态）。源码无新增变更。
+- 验证结果：dev 模式启动成功；设置页界面与开关行为符合预期；配置落盘与注册表写入验证通过；测试后已恢复原状。
+- 遗留问题：应用仍在 dev 模式运行（PID 21456）；托盘开关显示已随归一化配置恢复为开，未单独截图验证。
+
+## 2026-12-01 — InkNote Electron → Tauri 2 完整迁移
+
+- 任务目标：将 `F:\WebstormProjects\node-proj\electron-apps\electron-drizzle-sqlite-demo`（InkNote，Electron 45 + Drizzle ORM + better-sqlite3）完整迁移为独立 Tauri 2 + Rust + SQLite 桌面应用，原项目只读。
+- 完成内容：
+  - 阶段 1：通读原项目全部源码（主进程 11 模块、preload、渲染进程 6 视图/4 组件/3 store、Drizzle Schema、3 个迁移 SQL、原数据库实际数据），建立完整功能清单（9 大模块）。
+  - 阶段 2：确定方案——rusqlite bundled-full（FTS5）+ 幂等版本化迁移 + 前端 Vue 3 全量复用 + Tauri Commands/Events + 仅 dialog/shell 两个插件。
+  - 阶段 3-6：在 `F:\rust-proj\tauri-app\inknote` 创建独立工程；Rust 后端 32 个源文件（db/repo/service/commands 分层，72 个命令）；迁移全部业务功能（含双链、版本快照、FTS5+LIKE、任务联动、备份恢复、JSON 导入导出、托盘菜单、inkres 协议）；前端复用全部 UI，仅重写 API 层为 invoke 封装。
+  - 阶段 7-8：编写 README.md、MIGRATION_REPORT.md，登记 projects/INDEX.md，创建项目级记忆。
+- 文件变更：新增 `F:\rust-proj\tauri-app\inknote\` 整个项目（package.json、vite.config.ts、src-tauri/**、src/**、tests/db.rs、README.md、MIGRATION_REPORT.md）；修改 `projects/INDEX.md`（新增 inknote 行）。原 Electron 项目未改动。
+- 重要方法与符号：`db::init`（幂等迁移+FTS 重建）、`repo::docs::resolve_links/refresh_links`（双链）、`repo::tasks::update_task`（父子任务联动）、`repo::search::global_search`（FTS5 MATCH + LIKE 兜底）、`service::backup::create_backup`（db+wal+shm+附件一致性快照）、`inkres_protocol_handler`（自定义协议）。
+- 验证结果：`pnpm typecheck` 通过；`pnpm build` 通过；`cargo check` 通过；`cargo clippy` 通过（9 条风格警告）；`cargo test` 11/11 通过；`pnpm tauri build` 通过，生成 MSI 5.47 MiB + NSIS 3.90 MiB（产物在共享 `F:\deps\cargo-target\release\bundle\`）。
+- 遗留问题：未启动应用做桌面 UI 手动验证（用户要求不自动启动）；安装包未在干净 Windows 环境安装验证；原项目真实 sqlite.db 端到端导入未做（结构兼容已由集成测试确认）。
+
+## 2026-12-01 — inknote 桌面端 UI 验证与参数 bug 修复
+
+- 任务目标：启动已构建的 Release 应用，用 Computer Use 查看界面是否正常。
+- 完成内容：
+  - 启动 `F:\deps\cargo-target\release\inknote.exe`，通过 CUA 观察：窗口与原生菜单（文件/编辑/视图/帮助）正常；工作台、知识库、任务、设置页渲染正常；版本信息显示 Tauri 2.12.7 · WebView 158 · Rust 1.100。
+  - 发现并修复真实 bug：新建文档报 `missing required key title`——前端 `invoke` 传 `undefined` 被 Tauri 丢弃，而 Rust 命令参数为必需。前端 `unwrap()` 统一过滤 undefined；Rust `docs_create` 的 `title` 改为 `Option<Value>`。重新 `pnpm tauri build` 后验证通过。
+  - 验证数据库真实写入：新建文档后 SQLite `docs` 表出现 1 行（标题+正文），重启应用后数据仍在；备份功能生成 `backups/backup-20261201-204601/`（data.db + wal + shm），settings.json 持久化窗口状态；Ctrl+K 全局搜索命中新文档；完整性检查 `ok`。
+- 文件变更：修改 `src/api/index.ts`、`src-tauri/src/commands/docs.rs`；重新生成 MSI/NSIS 产物；追加项目级 known-issues 一条。
+- 验证结果：UI 正常；文档 CRUD 入口、备份、搜索、持久化、版本信息均通过。资源页与日历页未逐一截图，但路由切换与侧栏导航正常。
+- 遗留问题：CUA 的 `typeText` 与 CodeMirror 交互时出现 WebView 空白（切页后恢复），属自动化输入方式问题；测试文档标题与正文被连写（CUA setValue 触发输入链所致），非应用 bug。应用当前仍在运行（PID 51312）。

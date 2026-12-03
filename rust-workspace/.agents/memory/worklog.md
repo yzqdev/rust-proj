@@ -594,3 +594,124 @@
   - worklog 574 行，未超过 1000 行归档阈值。
   - 未执行构建 / 测试（本次仅修改 AI 工作区文档，无代码变更）。
 - 遗留问题：无。
+
+## 2026-11-30 klee 新增 sql-tools 与 qr-tools 两个 WASM 示例（前端做不了的能力）
+
+- 任务目标：按用户确认的推荐方案，为 klee workspace 增加"前端 JS 做不了、依赖 Rust 生态"的 WASM 功能示例：SQL 多方言格式化/校验器与二维码生成/识别器，沿用 json-to-toml 的 core + wasm + web 分层。
+- 完成内容：
+  - 新增 `crates/sql-tools-core`（sqlparser 0.64 校验 + sqlformat 0.5 排版，SqlDialect 五方言，错误含行列位置）、`crates/sql-tools-wasm`（导出 init/formatSql/validateSql）。
+  - 新增 `crates/qr-tools-core`（qrcode 0.15 生成 SVG/PNG/base64 + rqrr 0.11 图片识别 + image 0.25 解码 png/jpeg/bmp/gif）、`crates/qr-tools-wasm`（导出 init/generateQrSvg/generateQrPngBase64/decodeQr）。
+  - klee 根 `Cargo.toml` workspace.dependencies 增加 sql-tools-core/qr-tools-core 路径依赖与 sqlparser/sqlformat/qrcode/rqrr/image/base64。
+  - 新增 `sql-tools/` 与 `qr-tools/` 目录：dist-wasm（web + bundler 产物）与 Vite + Vue 3 + TS 前端示例（SQL：方言/缩进/大写选项、格式化、校验、复制；QR：SVG+PNG 预览、纠错等级、图片上传本地识别），各含 adapter 测试与真实 wasm 集成测试。
+  - 编写两份 README（API、构建命令、已知行为）。
+- 文件变更：
+  - 新增：`klee/crates/{sql-tools-core,sql-tools-wasm,qr-tools-core,qr-tools-wasm}` 四个 crate；`klee/sql-tools/{README.md,dist-wasm/**,web/**}`；`klee/qr-tools/{README.md,dist-wasm/**,web/**}`。
+  - 修改：`klee/Cargo.toml`（workspace.dependencies 扩展）；`rust-workspace/.agents/memory/known-issues.md`（新增 vite-plugin-wasm Node 限制、sqlformat lines_between_queries 两条坑）；`rust-workspace/.agents/memory/worklog.md`（本记录）。
+  - 删除：无。重命名或移动：无。
+- 重要方法与符号变更：
+  - `sql-tools-core`：`SqlDialect::{Generic,Ansi,MySql,PostgreSQL,SQLite}`、`parse`、`validate_sql`、`format_sql`、`SqlToolsError`。
+  - `qr-tools-core`：`generate_svg`、`generate_png`、`generate_png_base64`、`decode_image`、`parse_ec_level`、`QrToolsError`。
+  - wasm 层统一 snake_case 函数 + `#[wasm_bindgen(js_name = ...)]` 导出驼峰名（clippy -D warnings 要求）。
+- 验证结果：
+  - `cargo test --workspace`：全部通过（新增 sql-tools-core 5、qr-tools-core 6；既有 textkit/json-to-toml 等不受影响）。
+  - `cargo fmt --all`、`cargo clippy --workspace --all-targets -- -D warnings`：通过。
+  - `wasm-pack build` 四个产物（两 crate × web/bundler）成功；SQL wasm 1.67 MB，QR wasm 646 KB。
+  - `sql-tools/web` 与 `qr-tools/web`：`pnpm test`（6 + 7 通过，含真实 wasm 集成测试；QR 完成 PNG 生成→base64→解码还原端到端）；`pnpm run build`（vue-tsc + vite）通过。
+  - 未做浏览器人工点测（vitest 集成测试已覆盖 wasm 真实执行路径；dev 入口 localhost:5175/5176）。
+- 遗留问题：
+  - sqlformat 0.5 `lines_between_queries` 未产生空行，未深究原因（详见 known-issues）。
+  - QR 识别按灰度处理，非常规配色可能失败；未在真实浏览器中人工点测。
+
+## 2026-11-30 klee 三个 WASM 工具整合为 web-tools（重命名 + 合并 web）
+
+- 任务目标：按用户要求把 json-to-toml、sql-tools、qr-tools 整合为一个项目，统一命名，三个 web 演示合并为单页应用。
+- 完成内容：
+  - 7 个 crate 统一改名为 `web-tools-*` 前缀：`json-to-toml-core/wasm/cli` → `web-tools-json-core/wasm/cli`（CLI bin 名保留 `json2toml`）、`sql-tools-core/wasm` → `web-tools-sql-core/wasm`、`qr-tools-core/wasm` → `web-tools-qr-core/wasm`；同步更新 klee 根 `Cargo.toml` 的 workspace.dependencies、各 crate 依赖键与源码 `use` 引用。
+  - wasm 产物重建到统一目录 `web-tools/dist-wasm/{json,sql,qr}/{web,bundler}`（文件名随 crate 名变为 `web_tools_*_wasm.js`）。
+  - 三个独立 web 演示合并为 `web-tools/web` 单应用：`App.vue` 标签页容器 + `src/components/{JsonTomlTool,SqlTool,QrTool}.vue` + `src/adapters/{json,sql,qr}.ts`（端口 5174）。
+  - 编写统一 `web-tools/README.md`（API、构建命令、前端结构、已知行为）；`examples/sample.json` 迁移至 `web-tools/examples/`。
+  - 删除旧目录 `json-to-toml/`、`sql-tools/`、`qr-tools/`（内容已全部迁移或重建，均为本次/上次会话产物且除 sample.json 外未被 git 跟踪）。
+- 文件变更：
+  - 重命名或移动：`crates/json-to-toml-core` → `crates/web-tools-json-core`；`crates/json-to-toml-wasm` → `crates/web-tools-json-wasm`；`crates/json-to-toml-cli` → `crates/web-tools-json-cli`；`crates/sql-tools-core` → `crates/web-tools-sql-core`；`crates/sql-tools-wasm` → `crates/web-tools-sql-wasm`；`crates/qr-tools-core` → `crates/web-tools-qr-core`；`crates/qr-tools-wasm` → `crates/web-tools-qr-wasm`；`json-to-toml/examples/sample.json` → `web-tools/examples/sample.json`（原因：统一 web-tools 命名与目录）。
+  - 新增：`web-tools/README.md`、`web-tools/web/**`（统一前端应用）、`web-tools/dist-wasm/**`（6 个新产物）。
+  - 修改：`klee/Cargo.toml`（workspace.dependencies 三条路径依赖改名）；7 个 crate 的 `Cargo.toml`（package name、依赖键）；`web-tools-json-core/src/lib.rs` doc-test、`tests/conversion.rs`、`web-tools-json-{wasm,cli}/src/lib.rs|main.rs`、`web-tools-sql-wasm/src/lib.rs`、`web-tools-qr-wasm/src/lib.rs`（crate 引用改为新 lib 名）。
+  - 删除：`json-to-toml/{README.md,dist-wasm/,web/}`、`sql-tools/`、`qr-tools/`（内容迁移后移除旧目录）。
+- 重要方法与符号变更：crate 包名与 lib 名变更（`json_to_toml_core` → `web_tools_json_core`、`sql_tools_core` → `web_tools_sql_core`、`qr_tools_core` → `web_tools_qr_core`），所有 `use` 与 doc-test 引用同步；CLI bin 名 `json2toml` 保持不变；wasm 导出名（js_name）不变；wasm 产物文件名变为 `web_tools_*_wasm.js`。
+- 验证结果：
+  - `cargo fmt --all`、`cargo clippy --workspace --all-targets -- -D warnings`：通过。
+  - `cargo test --workspace`：全部通过（含重命名后的 doc-test 与 cli 集成测试 10 条）。
+  - `cargo build -p web-tools-json-cli --release`：通过。
+  - `wasm-pack build` 6 个产物到 `web-tools/dist-wasm/{json,sql,qr}/{web,bundler}`：成功。
+  - `web-tools/web`：`pnpm test` 13 通过（3 个 mock adapter + 1 个真实 wasm 集成测试，三个模块全部经 data URL 初始化执行）；`pnpm run build`（vue-tsc + vite）通过。
+  - 发现并修复两个问题：`src/adapters/` 子目录化后相对 wasm 路径需三层（`../../../dist-wasm/`），mock 测试未暴露、vue-tsc 暴露；集成测试中 crate 自定义 `init()` 只是 panic hook，wasm 加载须用 wasm-bindgen default 导出 `__wbg_init`。已在 README 已知行为中记录。
+- 遗留问题：
+  - `json-to-toml/examples/sample.json` 原为 git 已跟踪文件，目录删除后 git status 将显示该文件删除（新位置 `web-tools/examples/sample.json` 未跟踪），下次提交时以新路径纳入版本控制。
+  - 未做浏览器人工点测（wasm 真实执行路径已由集成测试覆盖；dev 入口 localhost:5174）。
+
+## 2026-11-30 web-tools 浏览器实测（browser use）
+
+- 任务目标：启动 `web-tools/web` dev 服务器并用内置浏览器人工验证三个工具。
+- 完成内容：`pnpm dev` 启动（http://localhost:5174，Vite 8.4.0）；逐个标签页实测。
+- 验证结果（全部在浏览器真实执行）：
+  - JSON → TOML：点击"转换"，输出正确 TOML（`"name" = "web-tools"`、`["nested"]` 表结构），WASM 就绪提示正常。
+  - SQL：格式化输出 `SELECT a, b FROM t WHERE x = 1` 排版正确；语法错误 `selec * from t` 显示 `Expected: an SQL statement, found: selec at Line: 1, Column: 1`。
+  - 二维码：点击"生成"，SVG 与 PNG 同时渲染成功（截图确认）；识别上传控件存在，但 IAB 不支持文件上传，识别路径未在浏览器实测（已由 Node 集成测试覆盖端到端）。
+  - 页面截图确认布局正常（标签页导航、状态提示、预览区）。
+- 遗留问题：二维码"识别"仅缺浏览器人工点测；dev 服务器保持在后台运行（任务 ID exec_caf0d246）。
+
+## 2026-11-30 web-tools/web 前端改为 Element Plus + Tailwind 4 + SCSS
+
+- 任务目标：按用户要求把统一前端从手写 CSS 组件改为 Element Plus + Tailwind CSS 4 + SCSS。
+- 完成内容：
+  - `package.json` 增加 `element-plus`、`tailwindcss`、`@tailwindcss/vite`、`sass`；`pnpm-workspace.yaml` 的 `allowBuilds` 放行 `@parcel/watcher`；`vite.config.ts` 增加 `tailwindcss()` 插件。
+  - `main.ts` 全量注册 Element Plus，按序引入 element-plus CSS → `tailwind.css`（`@import "tailwindcss"` 独立入口）→ `style.scss`；删除 `style.css`。
+  - `App.vue` 改为 `el-tabs` 标签页；三个工具组件改用 `el-card`/`el-input`/`el-select`/`el-checkbox`/`el-input-number`/`el-image`/`el-upload`（QR 识别 `auto-upload=false` + `on-change`）/`el-tag`/`el-alert`/`ElMessage` 通知；布局用 Tailwind 工具类。
+  - `style.scss` 增加 `body` 浅色背景与文字色，修复深色系统主题下页面外围发黑与浅色卡片不一致。
+  - README 前端结构章节同步技术栈与 chunk 体积提示。
+- 文件变更：
+  - 新增：`web-tools/web/src/tailwind.css`、`web-tools/web/src/style.scss`。
+  - 修改：`web-tools/web/{package.json,pnpm-workspace.yaml,vite.config.ts,src/main.ts,src/App.vue,src/components/JsonTomlTool.vue,src/components/SqlTool.vue,src/components/QrTool.vue,README.md 见上}`。
+  - 删除：`web-tools/web/src/style.css`。
+  - 重命名或移动：无。
+- 重要方法与符号变更：三个组件模板整体改写为 Element Plus 组件树，反馈由页面内文本改为 `ElMessage.success/error`；QR 识别由原生 `<input type="file">` 改为 `el-upload` 的 `on-change(UploadFile)`；脚本逻辑（adapter 调用）不变。
+- 验证结果：
+  - `pnpm install`、`pnpm test`（13 通过，含真实 wasm 集成测试）、`pnpm run build`（vue-tsc + vite）：全部通过。
+  - 浏览器实测（重启 dev server 后）：三个标签页全部复验——JSON 转换输出正确；SQL 格式化正确、语法错误经 `ElMessage` 显示行列信息；二维码生成 SVG/PNG 渲染正常；截图确认浅色主题布局正常。
+  - 坑：`@import "tailwindcss"` 在旧 dev server 进程（配置变更未生效的缓存）下报 postcss ENOENT，重启 dev server 解决；Element Plus 按钮对两个汉字自动插空格（"转 换"），浏览器自动化定位需用正则 `/^转\s*换$/`。
+- 遗留问题：Element Plus 全量注册导致主 JS chunk 约 1 MB（gzip 320 KB），有构建警告；后续可按需引入优化。
+
+## 2026-11-30 web-tools 生产打包与预览验证
+
+- 任务目标：执行生产构建并在浏览器中验证打包产物。
+- 完成内容：`pnpm run build`（vue-tsc + vite，947ms）；`pnpm preview` 启动 dist 预览（http://localhost:4173）；内置浏览器逐项验证生产包。
+- 验证结果（http://localhost:4173，真实生产产物）：
+  - 三个 wasm 资源全部按需加载成功（传输大小：json 93 KB、sql 586 KB、qr 310 KB gzip）。
+  - JSON → TOML 转换输出正确；SQL 格式化正确、语法错误经 ElMessage 显示行列位置；二维码 SVG/PNG 渲染正常（截图确认）。
+  - `el-tabs` 默认渲染全部 pane（DOM 中三个组件同时存在），隐藏 pane 内容不参与交互，无功能影响。
+- 产物清单：`dist/assets/` 主 JS 1002 kB（gzip 322 kB，Element Plus 全量注册）、CSS 370 kB（gzip 50 kB）、三个 wasm JS glue 约 3 kB + 各自 .wasm。
+- 遗留问题：
+  - 主 JS chunk 超 500 kB 构建警告（Element Plus 全量注册），后续可按需引入优化。
+  - 内置浏览器自动化对 Element Plus 隐藏 pane 中重复按钮的 click 等待超时（force 亦超时），改用页面内 evaluate 触发 click 完成；功能本身正常，属自动化工具与 el-tabs 全量渲染的交互问题。
+  - preview 服务器保持在后台运行（任务 ID exec_0df5dbc1），dev 服务器（exec_1aa11e2d）亦在运行。
+
+## 2026-11-30 web-tools/web 按 vue3-project-init skill 规范重构
+
+- 任务目标：按用户要求，用 `vue3-project-init` skill 的工程方式重构 web 前端（依赖、目录、布局、编码规范）。
+- 完成内容：
+  - 依赖补齐 skill 清单：`@vueuse/core`、`axios`、`vue-router`、`unplugin-auto-import`、`unplugin-vue-components`、`vite-plugin-vue-devtools`；Element Plus 改为按需自动导入（`ElementPlusResolver`），移除全量注册与全量 CSS。
+  - `vite.config.ts` 按 skill 最小配置重写（vue/vueDevTools/tailwindcss/wasm/AutoImport/Components + `@` 别名），保留 vitest test 配置。
+  - 目录重组：`src/router/index.ts`（hash 模式，/ /json /sql /qr）、`src/views/{JsonTomlTool,SqlTool,QrTool}.vue`、`src/components/AppSidebar.vue`、`src/assets/{main.css,main.scss}`、`src/api/{base.ts,types.ts}`（httpService + rawRequest + BaseResponse<T>，本项目无后端，按规范预置）。
+  - 布局改为 skill 要求的左侧 `AppSidebar`（el-menu，`:default-active="route.path"` 路由驱动，router 模式）+ 右侧 `<router-view/>`（flex h-screen）。
+  - 三个视图状态收拢为单个 `reactive` + `toRefs`，剪贴板改用 VueUse `useClipboard`，补 Loading（v-loading）/ Error（ElMessage + el-alert）/ Empty（el-empty）状态。
+  - tsconfig 增加 `paths` 别名与自动生成的 `auto-imports.d.ts` / `components.d.ts`；README 前端结构章节重写。
+- 文件变更：
+  - 新增：`src/api/{base.ts,types.ts}`、`src/router/index.ts`、`src/components/AppSidebar.vue`、`src/views/{JsonTomlTool,SqlTool,QrTool}.vue`、`src/assets/{main.css,main.scss}`。
+  - 删除：`src/components/{JsonTomlTool,SqlTool,QrTool}.vue`（移至 views）、`src/tailwind.css`、`src/style.css`。
+  - 修改：`package.json`、`vite.config.ts`、`tsconfig.json`、`src/main.ts`、`src/App.vue`、`README.md`。
+  - 重命名或移动：三个工具组件 `src/components/*.vue` → `src/views/*.vue`。
+- 重要方法与符号变更：组件内状态由多个独立 `ref` 改为 `reactive` state + `toRefs`（`wasmReady/initError/input/output/...`）；复制逻辑改用 `useClipboard().copy`；视图间导航由 el-tabs 改为 vue-router（`/json` `/sql` `/qr`）；Element Plus 组件不再手动 import（自动导入，ElMessage 由 AutoImport 注入含样式）。
+- 验证结果：
+  - `pnpm install`、`pnpm test`（13 通过）、`npx vite build`（生成自动导入 dts）后 `pnpm run build`：全部通过；主 JS 由 1002 kB（gzip 322 kB）降至约 43 kB（gzip 16 kB），视图按路由分包。
+  - 浏览器实测（重启 dev server）：侧栏菜单布局与路由驱动高亮正常；`/#/sql` 格式化输出正确；`/#/qr` 生成 SVG/PNG 正常、el-empty 空状态生效；截图确认。
+  - 坑：`auto-imports.d.ts` 需先跑一次 vite build/dev 生成，否则 vue-tsc 报 `Cannot find name 'ElMessage'`；IAB 自动化对 el-menu-item 的合成 click 不触发路由、对部分按钮 locator click 超时（ElMessage 浮层遮挡嫌疑），菜单/按钮交互改用 role locator 直点或页面内 evaluate click。
+- 遗留问题：`src/api/` 目前无业务调用（无后端）；axios 封装为规范预置，接入服务端时按 base-response/axios-wrapper 规范扩展。

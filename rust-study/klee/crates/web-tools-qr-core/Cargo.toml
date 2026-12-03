@@ -1,0 +1,14 @@
+[package]
+name = "web-tools-qr-core"
+description = "QR code generation and decoding core shared by CLI/WASM targets."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64.workspace = true
+image.workspace = true
+qrcode.workspace = true
+rqrr.workspace = true
+thiserror.workspace = true

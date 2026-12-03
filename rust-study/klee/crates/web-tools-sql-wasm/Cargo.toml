@@ -1,0 +1,15 @@
+[package]
+name = "web-tools-sql-wasm"
+description = "WASM bindings for the SQL formatting and validation core."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+console_error_panic_hook.workspace = true
+web-tools-sql-core.workspace = true
+wasm-bindgen.workspace = true

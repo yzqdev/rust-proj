@@ -1,6 +1,0 @@
-target/
-node_modules/
-dist/
-pkg/
-*.local
-.DS_Store

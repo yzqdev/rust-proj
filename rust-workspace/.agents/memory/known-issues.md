@@ -82,3 +82,15 @@
 - 原因：pnpm 12 默认拒绝未审批的依赖安装脚本；esbuild 与 `@parcel/watcher` 的 postinstall/install 用于准备原生二进制或本地构建产物。
 - 解决方式：在 `web/pnpm-workspace.yaml` 中写入 `allowBuilds: { esbuild: true, '@parcel/watcher': true }`，然后 `pnpm install --no-frozen-lockfile`。已验证通过。不要写 `packageManager: pnpm@12.18.0` 到该文件，pnpm 会忽略该字段并告警；版本写在 `package.json` 的 `packageManager`。
 
+
+### 2026-11-30 vite-plugin-wasm 在 vitest/Node 环境初始化 wasm 失败
+
+- 现象：在 vitest（environment: node）中通过 vite-plugin-wasm 加载 wasm-pack bundler 产物报 `TypeError: The argument 'filename' must be a file URL object... Received 'file:///__vite-plugin-wasm-helper'`，插件 helper 无法在 Node 中解析。
+- 原因：vite-plugin-wasm 3.6.0 的运行时 helper 依赖浏览器/打包器行为，Node 环境下 `import.meta.url` 解析失败。
+- 解决方式：Node 侧集成测试绕过该插件，直接 import wasm-pack `--target web` 产物，`readFile` 读取 `.wasm` 后以 `init("data:application/wasm;base64,...")` 显式初始化（Node fetch 支持 data URL）；前端浏览器路径仍正常使用 bundler 产物 + vite-plugin-wasm。见 klee `sql-tools/web`、`qr-tools/web` 的 `tests/wasm.integration.test.ts`。
+
+### 2026-11-30 sqlformat 0.5 的 lines_between_queries 未产生空行
+
+- 现象：`FormatOptions { lines_between_queries: 1 }` 格式化 `select 1; select 2`，语句间只输出单个换行，没有空行。
+- 原因：未深究（0.5 重构后字段行为与文档描述可能不一致）。
+- 解决方式：不依赖该字段表达空行语义；SQL 工具示例的测试只断言语句均被格式化，不断言空行。

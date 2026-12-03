@@ -5,11 +5,9 @@ import { invoke } from '../../services/api'
 import { useAppStore } from '../../stores/app'
 
 const appStore = useAppStore()
-const fontInstalled = ref(false)
 const paths = ref<{ config: string; database: string; root: string } | null>(null)
 
 onMounted(async () => {
-  fontInstalled.value = await window.api.debug.fontStatus()
   paths.value = await window.api.debug.paths()
 })
 
@@ -18,24 +16,9 @@ function flag(key: string): boolean {
 }
 
 async function toggle(key: string, value: boolean | string | number): Promise<void> {
-  await appStore.setConfig(key, String(value))
-  if (key === 'Config_StartOnLogin') await invoke('system:setStartOnLogin', { enabled: value === true || value === '1' })
-}
-
-async function openFontSettings(): Promise<void> {
-  await window.api.debug.openFontSettings()
-}
-
-async function checkUpdate(): Promise<void> {
-  try {
-    const info = await invoke('updater:check')
-    if (!info) { ElMessage.info('当前已是最新版本'); return }
-    await ElMessageBox.confirm(`发现新版本 ${info.version}，是否下载并安装？`, '检查更新')
-    const file = await invoke('updater:download', { url: info.downloadUrl })
-    await invoke('updater:install', { filePath: file })
-  } catch (e) {
-    if (e !== 'cancel' && e !== 'close') ElMessage.error(e instanceof Error ? e.message : String(e))
-  }
+  const stored = typeof value === 'boolean' ? (value ? '1' : '0') : String(value)
+  await appStore.setConfig(key, stored)
+  if (key === 'Config_StartOnLogin') await invoke('system:setStartOnLogin', { enabled: stored === '1' })
 }
 
 async function backup(): Promise<void> {
@@ -79,9 +62,6 @@ async function testError(): Promise<void> {
       <el-tab-pane label="通用设置">
         <h2 class="mb-5 text-base font-semibold">通用设置</h2>
         <div class="space-y-5">
-          <div class="flex items-center justify-between"><div>开启控制台</div><el-switch :model-value="flag('Config_ConsoleMode')" @change="toggle('Config_ConsoleMode', $event)" /></div>
-          <div class="flex items-center justify-between"><div>Terminal 模式（需重启）</div><el-switch :model-value="flag('Config_TerminalMode')" @change="toggle('Config_TerminalMode', $event)" /></div>
-          <div class="flex items-center justify-between"><div>管理员身份运行（需重启）</div><el-switch :model-value="flag('Config_AdminMode')" @change="toggle('Config_AdminMode', $event)" /></div>
           <div class="flex items-center justify-between"><div>开机启动</div><el-switch :model-value="flag('Config_StartOnLogin')" @change="toggle('Config_StartOnLogin', $event)" /></div>
           <div class="flex items-center justify-between"><div>关闭窗口时最小化到托盘</div><el-switch :model-value="flag('Config_MinimizeToTray')" @change="toggle('Config_MinimizeToTray', $event)" /></div>
         </div>
@@ -114,31 +94,6 @@ async function testError(): Promise<void> {
             <el-button @click="restore">恢复备份</el-button>
             <el-button @click="invoke('fs:openDataDir')">打开数据目录</el-button>
             <el-button type="danger" plain @click="clearAll">清空所有数据</el-button>
-          </div>
-        </div>
-      </el-tab-pane>
-
-      <el-tab-pane label="资源设置">
-        <h2 class="mb-5 text-base font-semibold">资源设置</h2>
-        <div class="space-y-5">
-          <div>
-            <div class="mb-2">下载渠道</div>
-            <el-radio-group :model-value="appStore.config?.Config_UpdateService" @change="toggle('Config_UpdateService', $event)">
-              <el-radio-button value="2">JSG-DS</el-radio-button>
-              <el-radio-button value="0">GitHub</el-radio-button>
-            </el-radio-group>
-          </div>
-          <div class="flex items-center justify-between">
-            <div>图标字体：{{ fontInstalled ? '已安装' : '未安装' }}</div>
-            <el-button size="small" @click="openFontSettings">安装指引</el-button>
-          </div>
-          <div class="flex items-center justify-between">
-            <div>缓存目录（视频 / 背景 / 更新包）</div>
-            <el-button size="small" @click="invoke('fs:openPath', { target: `${appStore.appInfo?.dataPath}/VideoCache` })">打开缓存目录</el-button>
-          </div>
-          <div class="flex items-center justify-between">
-            <div>应用更新（GitHub Releases）</div>
-            <el-button size="small" type="primary" @click="checkUpdate">检查更新</el-button>
           </div>
         </div>
       </el-tab-pane>

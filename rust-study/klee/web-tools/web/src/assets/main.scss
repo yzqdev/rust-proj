@@ -1,0 +1,21 @@
+// 全局自定义样式（Tailwind 入口独立在 main.css，避免 Sass 处理 @theme）
+// Element Plus 默认浅色主题，固定页面背景避免深色系统主题下外围发黑
+body {
+  background-color: #f5f7fa;
+  color: #303133;
+}
+
+.svg-box {
+  width: 240px;
+  height: 240px;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.decoded {
+  font-family: Consolas, "Courier New", monospace;
+  word-break: break-all;
+}

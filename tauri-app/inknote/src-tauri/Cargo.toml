@@ -1,0 +1,31 @@
+[package]
+name = "inknote"
+version = "1.0.0"
+description = "InkNote - 个人知识工作空间"
+authors = ["yzqdev"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "inknote_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "devtools"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+rusqlite = { version = "0.32", features = ["bundled-full"] }
+uuid = { version = "1", features = ["v4"] }
+rustc_version = "0.4"
+wry = "0.57"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[features]
+# this feature is used in production builds or when the dev url is not used
+custom-protocol = ["tauri/custom-protocol"]

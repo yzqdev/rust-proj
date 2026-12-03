@@ -12,6 +12,7 @@
 | bluecat-koko | `F:\rust-proj\tauri-app\bluecat-koko` | 进行中 | 2026-11-27 | `projects/bluecat-koko/` |
 | TermLauncher | `F:\rust-proj\tauri-app\TermLauncher` | 待登记 | — | `projects/TermLauncher/` |
 | nbt-studio | `F:\rust-proj\tauri-app\nbt-studio` | 进行中（UI 布局重构，代码中间态——读其 current-task.md 恢复） | 2026-11-29 | `projects/nbt-studio/` |
+| inknote | `F:\rust-proj\tauri-app\inknote` | 进行中（Electron → Tauri 2 迁移） | 2026-12-01 | `projects/inknote/` |
 
 ## 路径匹配规则
 

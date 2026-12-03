@@ -1,0 +1,12 @@
+[package]
+name = "web-tools-sql-core"
+description = "SQL formatting and validation core shared by CLI/WASM targets."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sqlformat.workspace = true
+sqlparser.workspace = true
+thiserror.workspace = true

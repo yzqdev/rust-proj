@@ -4,6 +4,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import {
   CheckSquare,
   FolderOpen,
+  MoreHorizontal,
   Pencil,
   Play,
   Plus,
@@ -164,10 +165,20 @@ function startSelected() {
 function startOne(target: WorkspaceDefinition) {
   void runStart([target.id]);
 }
+
+function onRowCommand(command: string, row: WorkspaceDefinition) {
+  if (command === "edit") {
+    editWorkspace(row);
+  } else if (command === "open") {
+    void openDirectory(row);
+  } else if (command === "delete") {
+    void deleteWorkspace(row);
+  }
+}
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-col gap-4">
+  <section class="tl-workspace-view flex min-h-0 flex-1 flex-col gap-4">
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div class="min-w-0">
         <h1 class="tl-page-title">工作区</h1>
@@ -176,9 +187,10 @@ function startOne(target: WorkspaceDefinition) {
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="tl-toolbar flex flex-wrap items-center gap-2">
         <el-button
           type="primary"
+          class="tl-btn-primary"
           :icon="Play"
           :loading="app.busy"
           @click="startAll"
@@ -186,17 +198,21 @@ function startOne(target: WorkspaceDefinition) {
           启动全部
         </el-button>
         <el-button
+          class="tl-btn-secondary"
           :icon="CheckSquare"
           :disabled="app.busy || app.selectedCount === 0"
           @click="startSelected"
         >
           启动选中{{ app.selectedCount ? `（${app.selectedCount}）` : "" }}
         </el-button>
-        <el-button :icon="RefreshCw" :disabled="app.busy" @click="refresh">
-          刷新
+
+        <span class="tl-toolbar-divider" aria-hidden="true" />
+
+        <el-button class="tl-btn-secondary" :icon="Plus" @click="addWorkspace">
+          添加
         </el-button>
-        <el-button :icon="Plus" @click="addWorkspace">添加</el-button>
         <el-button
+          class="tl-btn-secondary"
           :icon="Pencil"
           :disabled="!app.currentWorkspace"
           @click="editWorkspace(app.currentWorkspace)"
@@ -204,6 +220,7 @@ function startOne(target: WorkspaceDefinition) {
           编辑
         </el-button>
         <el-button
+          class="tl-btn-secondary"
           :icon="FolderOpen"
           :disabled="!app.currentWorkspace"
           @click="openDirectory(app.currentWorkspace)"
@@ -213,25 +230,40 @@ function startOne(target: WorkspaceDefinition) {
         <el-button
           type="danger"
           plain
+          class="tl-btn-danger"
           :icon="Trash2"
           :disabled="!app.currentWorkspace"
           @click="deleteWorkspace(app.currentWorkspace)"
         >
           删除
         </el-button>
+
+        <span class="tl-toolbar-divider" aria-hidden="true" />
+
+        <el-tooltip content="刷新配置" placement="bottom">
+          <el-button
+            circle
+            class="tl-btn-icon"
+            :icon="RefreshCw"
+            :disabled="app.busy"
+            aria-label="刷新配置"
+            @click="refresh"
+          />
+        </el-tooltip>
       </div>
     </header>
 
     <el-card
       v-loading="app.loading || app.busy"
       shadow="never"
-      class="tl-ep-card overflow-hidden"
+      class="tl-ep-card tl-table-card flex min-h-0 flex-1 flex-col overflow-hidden"
       :body-style="{ padding: '0' }"
     >
       <el-table
         :data="app.workspaces"
         row-key="id"
         class="tl-table"
+        height="100%"
         highlight-current-row
         @selection-change="onSelectionChange"
         @current-change="onCurrentChange"
@@ -273,7 +305,7 @@ function startOne(target: WorkspaceDefinition) {
           </template>
         </el-table-column>
 
-        <el-table-column label="启用" width="74" align="center">
+        <el-table-column label="启用" width="84" align="center">
           <template #default="{ row }">
             <el-tag
               :type="row.enabled ? 'success' : 'info'"
@@ -285,7 +317,7 @@ function startOne(target: WorkspaceDefinition) {
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="190" show-overflow-tooltip>
+        <el-table-column label="状态" width="120" show-overflow-tooltip>
           <template #default="{ row }">
             <el-tag
               :type="statusTagType(statusOf(row.id).tone)"
@@ -297,21 +329,42 @@ function startOne(target: WorkspaceDefinition) {
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="248" fixed="right">
+        <el-table-column label="操作" width="132" fixed="right" align="center">
           <template #default="{ row }">
-            <div class="flex items-center gap-1">
-              <el-button link type="primary" size="small" @click.stop="startOne(row)">
+            <div class="flex items-center justify-center gap-1">
+              <el-button
+                link
+                type="primary"
+                size="small"
+                class="tl-row-action"
+                @click.stop="startOne(row)"
+              >
                 启动
               </el-button>
-              <el-button link type="primary" size="small" @click.stop="editWorkspace(row)">
-                编辑
-              </el-button>
-              <el-button link size="small" @click.stop="openDirectory(row)">
-                打开目录
-              </el-button>
-              <el-button link type="danger" size="small" @click.stop="deleteWorkspace(row)">
-                删除
-              </el-button>
+              <el-dropdown trigger="click" @command="(cmd: string) => onRowCommand(cmd, row)">
+                <el-button
+                  link
+                  size="small"
+                  class="tl-row-action"
+                  aria-label="更多操作"
+                >
+                  <el-icon><MoreHorizontal :size="16" /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="edit">
+                      <el-icon><Pencil /></el-icon>编辑
+                    </el-dropdown-item>
+                    <el-dropdown-item command="open">
+                      <el-icon><FolderOpen /></el-icon>打开目录
+                    </el-dropdown-item>
+                    <el-dropdown-item command="delete" divided>
+                      <el-icon><Trash2 /></el-icon>
+                      <span class="text-danger">删除</span>
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
             </div>
           </template>
         </el-table-column>

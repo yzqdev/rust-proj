@@ -1,0 +1,49 @@
+{
+  "name": "inknote",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "InkNote - 个人知识工作空间 (Tauri 2 + Vue 3 + Rust + SQLite)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.9.1",
+    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/language": "^6.12.1",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.39.1",
+    "@element-plus/icons-vue": "^2.3.2",
+    "@tauri-apps/api": "2.12.5",
+    "@tauri-apps/plugin-dialog": "2.8.4",
+    "@tauri-apps/plugin-shell": "2.6.0",
+    "@vueuse/core": "^15.0.0",
+    "codemirror": "^6.0.2",
+    "dayjs": "^1.11.23",
+    "element-plus": "^2.14.8",
+    "markdown-it": "^15.0.3",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.12.6",
+    "@types/markdown-it": "^14.1.2",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "esbuild": "^0.28.2",
+    "sass": "^1.95.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "unplugin-auto-import": "^21.1.0",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "^8.3.8",
+    "vue-tsc": "^3.3.14"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

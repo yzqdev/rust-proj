@@ -97,8 +97,8 @@ onMounted(async () => {
     </aside>
 
     <main class="flex min-w-0 flex-1 flex-col">
-      <div class="min-h-0 flex-1 overflow-auto">
-        <div class="mx-auto flex w-full max-w-[1500px] flex-col gap-4 p-6">
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div class="flex min-h-0 flex-1 flex-col gap-4 p-6">
           <el-alert
             v-if="app.loadError"
             type="error"

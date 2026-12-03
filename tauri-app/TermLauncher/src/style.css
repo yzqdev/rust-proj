@@ -234,7 +234,19 @@ a {
   --el-table-text-color: var(--tl-ink);
   --el-table-header-text-color: var(--tl-muted);
   --el-table-current-row-bg-color: var(--tl-accent-soft);
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tl-table-card .el-card__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.tl-table-card .tl-table {
+  flex: 1;
+  min-height: 0;
 }
 
 .tl-table .el-table__inner-wrapper::before {
@@ -242,12 +254,12 @@ a {
 }
 
 .tl-table .el-table__cell {
-  padding: 8px 0;
+  padding: 9px 0;
 }
 
 .tl-table th.el-table__cell {
   font-weight: 600;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .tl-dialog {
@@ -298,7 +310,81 @@ a {
     background-color 0.15s ease,
     border-color 0.15s ease,
     color 0.15s ease,
+    box-shadow 0.15s ease,
     transform 0.06s ease;
+}
+
+/* ui-ux-pro-max：所有可交互控件必须有可见焦点环 */
+.el-button:focus-visible,
+.el-menu-item:focus-visible,
+.el-dropdown-menu__item:focus-visible,
+.tl-theme-button:focus-visible {
+  outline: 2px solid var(--tl-accent);
+  outline-offset: 2px;
+}
+
+/* 工具栏：主/次/危险按钮层级 */
+.tl-toolbar .el-button {
+  height: 32px;
+  padding: 0 14px;
+  font-weight: 500;
+}
+
+.tl-toolbar .tl-btn-primary {
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--tl-accent) 35%, transparent);
+}
+
+.tl-toolbar .tl-btn-primary:hover:not(.is-disabled) {
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--tl-accent) 45%, transparent);
+}
+
+.tl-toolbar .tl-btn-secondary {
+  background: var(--tl-surface);
+  border-color: var(--tl-line);
+  color: var(--tl-ink);
+}
+
+.tl-toolbar .tl-btn-secondary:hover:not(.is-disabled) {
+  border-color: var(--tl-accent);
+  color: var(--tl-accent);
+  background: var(--tl-accent-soft);
+}
+
+.tl-toolbar .tl-btn-danger:hover:not(.is-disabled) {
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--tl-danger) 25%, transparent);
+}
+
+.tl-toolbar-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: var(--tl-line);
+}
+
+.tl-toolbar .tl-btn-icon {
+  width: 32px;
+  padding: 0;
+  color: var(--tl-muted);
+}
+
+.tl-toolbar .tl-btn-icon:hover:not(.is-disabled) {
+  color: var(--tl-accent);
+  background: var(--tl-accent-soft);
+}
+
+.tl-row-action.el-button {
+  padding: 4px 6px;
+  height: auto;
+  font-size: 12.5px;
+}
+
+.tl-row-action.el-button:hover {
+  background: var(--tl-accent-soft);
+  border-radius: 6px;
+}
+
+.el-dropdown-menu__item .el-icon {
+  margin-right: 6px;
 }
 
 .el-button:active {
