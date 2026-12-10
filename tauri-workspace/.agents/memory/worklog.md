@@ -475,3 +475,24 @@
 - 文件变更：修改 `src/api/index.ts`、`src-tauri/src/commands/docs.rs`；重新生成 MSI/NSIS 产物；追加项目级 known-issues 一条。
 - 验证结果：UI 正常；文档 CRUD 入口、备份、搜索、持久化、版本信息均通过。资源页与日历页未逐一截图，但路由切换与侧栏导航正常。
 - 遗留问题：CUA 的 `typeText` 与 CodeMirror 交互时出现 WebView 空白（切页后恢复），属自动化输入方式问题；测试文档标题与正文被连写（CUA setValue 触发输入链所致），非应用 bug。应用当前仍在运行（PID 51312）。
+
+## 2026-12-10 — NetScope：从零创建 Tauri 2 网络扫描桌面应用
+
+- 任务目标：在 `F:\rust-proj\tauri-app\NetScope` 实现真实可用的现代化 IP 网络扫描工具（用户要求完整产品级功能，禁止 UI 伪装、禁止自动启动应用）。
+- 完成内容：
+  - Phase 1–2：Tauri 2.13 + Vue 3.5 + TS strict + Vite 8 + pnpm 12 + Tailwind 4 + Element Plus 2.14 + Lucide 图标；Windows IP Helper 接口读取、IP/CIDR/范围解析、ICMP/TCP/ARP/UDP 探测。
+  - Phase 3–5：有界并发扫描引擎（暂停/继续/取消、批量事件）、DNS 反查与 OUI 厂商、TCP 端口扫描与协议服务识别；TCP 超时严格标记 Unknown。
+  - Phase 6–7：SQLite 持久化/历史对比/模板/备注/收藏、CSV/JSON/TXT/HTML 导出；7 个页面完整 UI、主题、统计卡片、虚拟滚动表格、右键菜单、Toast、风险确认。
+  - Phase 8：ui-ux-pro-max 设计系统落盘；项目级 README/MEMORY/known-issues/worklog 完成；projects/INDEX.md 登记。
+- 文件变更：新增整个 `F:\rust-proj\tauri-app\NetScope` 项目（Rust 13 模块 + Vue 7 视图/5 组件/2 store + 文档）；修改 `projects/INDEX.md` 与工作区 `known-issues.md`（Cargo SSL、Tauri capability 命名）；未改动其他项目。
+- 重要方法与符号：`ScanManager::{start,pause,resume,cancel}`、`run_scan` 有界并发、`parse_targets`、`scan_port` 状态判定、`detect_service` 协议识别、`Database::compare_history`、前端 `listenScanEvents`/`useScanStore`。
+- 验证结果：`cargo check --all-targets` 无错误无警告；`cargo test` 37/37 通过；`pnpm typecheck` 通过；`pnpm build` 通过；`pnpm tauri build --bundles msi,nsis` 成功（MSI 4.23 MiB / NSIS 3.10 MiB）。未启动应用（按用户约束）。
+- 遗留问题：主动 ARP 发包、完整 OUI 数据库、Filtered 精确判定、macOS/Linux 原生适配、设备分组未实现；安装包未在干净环境安装验证。Cargo 构建需使用项目独立 CARGO_HOME 与 `CARGO_HTTP_CHECK_REVOKE=false`（全局 rsproxy 镜像 SSL 问题）。
+
+## 2026-12-10 — NetScope 启动验证与运行时 bug 修复（补充）
+
+- 任务目标：用户要求启动 NetScope 查看实际效果。
+- 完成内容：启动 Release 应用并逐页验证；发现修复 Tauri 命令参数命名与 TableV2 渲染两个运行时 bug；对 localhost 执行真实 ICMP/端口扫描验证。
+- 文件变更：修改 NetScope `src/services/tauri.ts`、`src/components/DeviceTable.vue`、`README.md`、`known-issues.md`、`worklog.md`；重新生成 MSI/NSIS。
+- 验证结果：localhost 在线（yzq-pc、RTT 5ms、TTL 128）；端口 135/3306/3389 Open（0.4–12.9ms），80/443/8080 因本机防火墙丢包 Unknown；表格、详情抽屉、统计、Toast、快捷键正常；typecheck 通过；安装包重建成功。
+- 遗留问题：服务识别对无明文 Banner 协议保守返回 Unknown；端口扫描串行执行。

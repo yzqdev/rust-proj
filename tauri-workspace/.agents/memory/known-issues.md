@@ -83,7 +83,30 @@
 - 原因：debug 构建递归帧可达数 KB，512 层远超默认 1MB 测试线程栈；release/tokio 线程（2MB）帧小得多。
 - 解决：深递归测试用 `thread::Builder::new().stack_size(64MB)` 包裹运行。见 nbt-studio `crates/fnbt/tests/`。
 
+### 2026-12-10 Cargo rsproxy-sparse 镜像 Schannel 吊销检查失败
+
+- 现象：全局 Cargo 配置使用 `rsproxy.cn/index/` 时，`cargo check` 报 `CRYPT_E_REVOCATION_OFFLINE (0x80092013)`，依赖无法下载；rsproxy 索引还可能缺少最新 crate 版本（如 tauri-build 2.13.0 实际最新为 2.8.0）。
+- 原因：本机 Schannel 吊销服务器脱机；镜像索引滞后。
+- 解决方式：项目使用独立 `CARGO_HOME`（如项目 `.ai-workspace/cache/cargo-home`，默认官方 sparse index）+ `CARGO_HTTP_CHECK_REVOKE=false`；版本以 index.crates.io 实际查询为准。
+
+### 2026-12-10 Tauri 2.13 capability 权限名是 dialog:allow-open / dialog:allow-save
+
+- 现象：capabilities 中写 `dialog:open` / `dialog:save` 报 `Permission dialog:open not found`。
+- 原因：Tauri 2 权限 ID 使用 `allow-*` / `deny-*` 前缀。
+- 解决方式：使用 `dialog:allow-open`、`dialog:allow-save`；窗口拖拽需 `core:window:allow-start-dragging`。
+
 ### 2026-11-29 Tauri v2 拖放打开文件：webview File 对象无 path，@tauri-apps/api 2.12.5 无 getPathForFile
 
 - 现象：HTML5 drop 事件的 `File.path` 为 undefined；`getPathForFile` 在 2.12.5 未导出。
 - 解决：用 `getCurrentWebview().onDragDropEvent()`，drop 事件 payload 自带 `paths: string[]`。
+
+### 2026-12-10 Tauri 2 invoke 命令参数必须使用 camelCase
+
+- 现象：前端传 snake_case（`max_targets`）报 `missing required key maxTargets`。
+- 原因：Tauri 2 按 Rust 参数名（camelCase）匹配 JS 对象键。
+- 解决方式：所有 `invoke` 参数键与 Rust 函数参数名一致（`maxTargets`、`timeoutMs`、`serviceDetection`）。
+
+### 2026-12-10 Element Plus TableV2 在固定高度容器内 cellRenderer 不渲染
+
+- 现象：TableV2 表头正常、数据行空白或渲染到可视区外。
+- 解决方式：改用普通 `el-table` + `max-height`，用 slot 定义单元格，稳定可靠。

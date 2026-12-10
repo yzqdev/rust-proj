@@ -13,6 +13,7 @@
 | TermLauncher | `F:\rust-proj\tauri-app\TermLauncher` | 待登记 | — | `projects/TermLauncher/` |
 | nbt-studio | `F:\rust-proj\tauri-app\nbt-studio` | 进行中（UI 布局重构，代码中间态——读其 current-task.md 恢复） | 2026-11-29 | `projects/nbt-studio/` |
 | inknote | `F:\rust-proj\tauri-app\inknote` | 进行中（Electron → Tauri 2 迁移） | 2026-12-01 | `projects/inknote/` |
+| NetScope | `F:\rust-proj\tauri-app\NetScope` | 已完成初始实现（Tauri 2 网络扫描工具） | 2026-12-10 | 项目内 `README.md` / `MEMORY.md` / `known-issues.md` |
 
 ## 路径匹配规则
 

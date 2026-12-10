@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --ns-primary: #1e40af;
+  --ns-primary-light: #3b82f6;
+  --ns-accent: #d97706;
+  --ns-bg: #f8fafc;
+  --ns-surface: #ffffff;
+  --ns-surface-muted: #f1f5f9;
+  --ns-border: #dbeafe;
+  --ns-text: #0f172a;
+  --ns-text-muted: #475569;
+  --ns-success: #059669;
+  --ns-danger: #dc2626;
+  --ns-warning: #d97706;
+  --ns-radius: 8px;
+  --ns-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+}
+
+.dark {
+  --ns-primary: #60a5fa;
+  --ns-primary-light: #93c5fd;
+  --ns-accent: #fbbf24;
+  --ns-bg: #0b1120;
+  --ns-surface: #111b2e;
+  --ns-surface-muted: #1b263b;
+  --ns-border: #24344d;
+  --ns-text: #e2e8f0;
+  --ns-text-muted: #94a3b8;
+  --ns-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei UI", "Fira Sans", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--ns-bg);
+  color: var(--ns-text);
+  overflow: hidden;
+}
+
+.mono { font-family: "Cascadia Mono", "Fira Code", Consolas, monospace; }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: var(--ns-border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ns-text-muted); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Element Plus 主题映射 */
+:root {
+  --el-color-primary: var(--ns-primary);
+  --el-color-success: var(--ns-success);
+  --el-color-warning: var(--ns-warning);
+  --el-color-danger: var(--ns-danger);
+  --el-border-radius-base: 6px;
+  --el-font-size-base: 13px;
+  --el-fill-color-blank: var(--ns-surface);
+  --el-bg-color: var(--ns-surface);
+  --el-bg-color-page: var(--ns-bg);
+  --el-text-color-primary: var(--ns-text);
+  --el-text-color-regular: var(--ns-text);
+  --el-border-color: var(--ns-border);
+  --el-border-color-light: var(--ns-border);
+}
+
+.ns-card {
+  background: var(--ns-surface);
+  border: 1px solid var(--ns-border);
+  border-radius: var(--ns-radius);
+  box-shadow: var(--ns-shadow);
+}
+
+.ns-panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ns-text-muted);
+}
+
+.ns-muted { color: var(--ns-text-muted); }
+
+.ns-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.ns-dot-up { background: var(--ns-success); }
+.ns-dot-down { background: var(--ns-text-muted); }
+.ns-dot-unknown { background: var(--ns-warning); }
+.ns-dot-running { background: var(--ns-primary-light); animation: ns-pulse 1.6s ease-in-out infinite; }
+.ns-dot-paused { background: var(--ns-warning); }
+
+@keyframes ns-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.fade-enter-active, .fade-leave-active { transition: opacity .15s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
