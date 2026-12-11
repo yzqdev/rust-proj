@@ -496,3 +496,34 @@
 - 文件变更：修改 NetScope `src/services/tauri.ts`、`src/components/DeviceTable.vue`、`README.md`、`known-issues.md`、`worklog.md`；重新生成 MSI/NSIS。
 - 验证结果：localhost 在线（yzq-pc、RTT 5ms、TTL 128）；端口 135/3306/3389 Open（0.4–12.9ms），80/443/8080 因本机防火墙丢包 Unknown；表格、详情抽屉、统计、Toast、快捷键正常；typecheck 通过；安装包重建成功。
 - 遗留问题：服务识别对无明文 Banner 协议保守返回 Unknown；端口扫描串行执行。
+
+## 2026-12-11 — QuickNote：WPF → Tauri 2 完整迁移
+
+- 任务目标：将 `F:\vsProj\CsharpProj\MyApp\WinTools\QuickNote`（WPF/.NET 11 便签应用）改造为 Tauri 2 项目，目标目录 `F:\rust-proj\tauri-app\QuickNote`，应用名保持一致。用户确认：功能完整优先、Vue 3 + TS、全新数据结构（不迁移旧 WPF 数据）。
+- 完成内容：
+  - 阶段 1：通读原项目全部源码（MainWindow.xaml/.cs、8 个 Service、2 个 ViewModel、9 个 Views 窗口、Models、Native），由 Explore 子 agent 输出完整功能清单（含全部快捷键、系统能力、SQLite schema、表达式函数表）。
+  - 阶段 2：在目标目录创建 Tauri 2.13 + Vue 3 + TS strict + Vite 8 + pnpm 12 工程；Rust 侧 8 个模块（models/db/expr/textproc/search/system/commands/lib/main）。
+  - 阶段 3：后端实现 SQLite（pages/recycle/settings）、自研递归下降表达式求值器（18 个函数）、Base64/URL/HEX/MD5/SHA1/SHA256 文本处理、搜索与 @提醒 解析、Windows 全局热键（RegisterHotKey + 消息线程 + 冲突回退）、注册表自启动、鼠标角触发轮询、剪贴板轮询、系统托盘。
+  - 阶段 4：前端实现主界面（菜单栏/多页签/编辑区/状态栏）、行号栏、缩进/列表续行/删词、Ctrl+Enter 计算、Ctrl+E 插入提醒、查找替换、全局搜索、回收站、设置、文本处理、提醒列表、字体/快捷键/页签列表/关于等对话框，及前后端事件联动。
+  - 阶段 5：修复编译问题（windows 0.61 API 新类型、表达式 Result.display、Tauri 插件 JS/Rust 版本不匹配、Vue 模板类型错误），清理全部 Rust 警告。
+- 文件变更：新增整个 `F:\rust-proj\tauri-app\QuickNote\` 项目（package.json、pnpm-workspace.yaml、tsconfig、vite.config.ts、index.html、.gitignore、README.md、src/** 10 个前端文件、src-tauri/** 含 9 个 Rust 源文件与配置/图标/capabilities）；修改 `projects/INDEX.md`（新增 QuickNote 行）；新增 `projects/QuickNote/{MEMORY.md,known-issues.md,current-task.md}`。原 WPF 项目只读未改动。
+- 重要方法与符号：`db::{open,load_notes,save_notes,load_settings,save_settings}`、`expr::evaluate_chain`、`textproc::process`、`search::{refresh_reminders,due_reminders,search}`、`system::{start_hotkey_listener,set_autostart,in_corner}`、`commands::start_hotkey`；前端 `api.ts` invoke 封装、`App.vue` 的 `onEditorKeydown`/`onGlobalKeydown`/`markDirty`。
+- 验证结果：`cargo check` 通过（0 警告）；`pnpm build`（vue-tsc + vite）通过；`pnpm tauri build` 通过，生成 MSI 4.63 MiB + NSIS 3.22 MiB（产物位于共享 `F:\deps\cargo-target\release\bundle\`）；`pnpm tauri dev` 编译完成并启动（进行 UI 冒烟观察中）。
+- 遗留问题：桌面 UI 逐项手动交互验证（托盘、热键、回收站、设置持久化）未全部完成；安装包未在干净 Windows 环境安装验证；原 WPF 数据不兼容（用户明确选择全新数据结构）。
+
+### 2026-12-11 — QuickNote 迁移补充：运行时验证与修复
+
+- `pnpm tauri dev` 首次启动 panic `Execute returned results`：定位为 `db::open()` 中 `execute_batch("PRAGMA journal_mode=WAL")`，改用 `query_row`。
+- 发现数据目录与旧 WPF 共用导致 settings JSON 字段不兼容；按用户「全新数据结构」选择改为 `%APPDATA%\QuickNote-Tauri\`，并对损坏 settings 回退默认值。
+- 验证：debug app 成功启动（窗口标题 QuickNote，进程运行正常）；SQLite 新库表结构与 DTO 写入测试通过；重新 `pnpm tauri build` 成功（MSI 4.63 MiB / NSIS 3.22 MiB）。
+- 文件变更：修改 `src-tauri/src/{db.rs,lib.rs}`、`README.md`；追加 `projects/QuickNote/{known-issues.md,MEMORY.md}`。
+
+### 2026-12-11 — QuickNote Computer Use 桌面端验证与启动退出 bug 修复
+
+- 任务目标：按用户要求用 Computer Use 实测 Tauri QuickNote 桌面端。
+- 验证结果：主界面/菜单/编辑器输入与 SQLite 自动保存/新建页签/Ctrl+Enter 计算/Ctrl+E 提醒插入/Ctrl+Shift+F 全局搜索/设置持久化(wordWrap=true)/文本处理 Base64/查找替换全部通过。
+- 发现并修复严重 bug：热键监听线程的停止消息常量 `WM_QUIT_THREAD=0x0012` 与系统 `WM_QUIT` 同值，`PostThreadMessageW` 导致应用启动即退出；改为 `WM_APP+2 (0x8002)` 后稳定。重新 `pnpm tauri build` 通过（MSI 4.63 MiB / NSIS 3.22 MiB）。
+- 文件变更：修改 `src-tauri/src/system.rs`；追加项目级 `known-issues.md`、`current-task.md` 验证记录。
+- 清理：结束测试 app 与 Vite 进程，删除 `%APPDATA%\QuickNote-Tauri` 测试数据；用户原 WPF QuickNote 进程未动。
+
+- 补充验证：修复后重新 `pnpm tauri build`，release 二进制 `quicknote.exe` 启动后不再自动退出（MainWindowTitle=QuickNote），测试数据目录已清理。
