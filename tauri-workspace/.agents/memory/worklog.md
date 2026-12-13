@@ -527,3 +527,45 @@
 - 清理：结束测试 app 与 Vite 进程，删除 `%APPDATA%\QuickNote-Tauri` 测试数据；用户原 WPF QuickNote 进程未动。
 
 - 补充验证：修复后重新 `pnpm tauri build`，release 二进制 `quicknote.exe` 启动后不再自动退出（MainWindowTitle=QuickNote），测试数据目录已清理。
+
+## 2026-12-13 — Starward Tauri Edition：原项目分析与首版可运行骨架
+
+- 任务目标：将 `F:\tools\Starward` 复刻为 Tauri 2 Windows 桌面应用，目标 `F:\rust-proj\tauri-app\starward-tauri`；原项目只读。
+- 完成内容：
+  - 分析 7 个 C#/C++ 项目、79 个主应用 XAML、约 30k 行页面逻辑、21 个数据库迁移、服务与 Windows API 依赖；使用 1 个 Explore 子 agent 完成源码级清单。
+  - 建立 `docs/original-feature-inventory.md`、`page-inventory.md`、`architecture.md`、`migration-plan.md`、`placeholder-tracker.md`、`ui-comparison.md`，记录原版功能、页面、窗口、弹窗、菜单与 Placeholder 原因。
+  - 创建 Tauri 2 + Vue 3 + TS strict + Vite 8 + pnpm 12 + Pinia + Vue Router + Sass 工程；Rust 分层为 application/commands/services/repositories/models/database/platform/errors。
+  - 实现无边框主窗口、自定义标题栏、56px 左导航、游戏头像栏、全屏背景近似、首页三 Tab 公告卡、右下启动/时长/启动设置按钮、9 组设置入口、主页面与工具 Placeholder 骨架。
+  - 实现真实 SQLite 独立数据目录 `%APPDATA%\starward-tauri\`：schema_meta、games、play_sessions、settings、screenshots、gacha_records；游戏分类 seed；设置读写、时长会话记录、截图目录扫描、数据库备份、游戏进程检测等 Tauri commands。
+  - 截图页接入真实独立截图目录扫描；时长统计页接入真实会话表；文件管理页显示真实数据路径并支持数据库备份。
+  - 从原项目复制 `logo.ico` 作为新项目图标；从 README 下载并转码官方截图到 `.ai-workspace/references/` 作为 UI 参考。
+- 文件变更：新增目标项目全部源码/配置/文档；修改工作区 `projects/INDEX.md`；新增 `projects/starward-tauri/{current-task.md,MEMORY.md,known-issues.md}`。原 Starward 项目未修改。
+- 验证结果：`pnpm install` 成功；`pnpm build` 通过；`cargo check` 通过（0 警告）；`pnpm tauri build --no-bundle` 成功；`pnpm tauri build` 成功生成 MSI 4.00 MiB 与 NSIS 2.86 MiB。
+- 遗留问题：官方截图只覆盖首页，本地无 Starward.exe/MSIX，无法逐页运行截图；大量外部 API、安装引擎、更新、凭据、全局热键、手柄、截图捕获仍为结构化 Placeholder；未进行运行态 UI 手工验收。
+
+## 2026-12-13 — Starward Tauri Edition：运行态验收、资源复用与最终构建
+
+- 任务目标：在首版骨架基础上完成 UI 逐页冒烟验证、复用原版资源、修复运行态问题并生成最终安装包。
+- 完成内容：
+  - 使用 Computer Use 按 pid 精确绑定新项目，验证首页、8 个主路由、设置九组导航、通用设置表单；确认独立 SQLite 与日志目录创建成功。
+  - 复用 `Starward.Assets 0.6.5` 中的 Segoe Fluent Icons 字体、4 个游戏图标和 logo；修复导航图标显示为方框的问题。
+  - 新增 14 个游戏记录子页的数据驱动结构页、11 个工具窗口的结构化页面；设置页新增通用/截图/文件管理真实表单。
+  - 修复游戏版本 seed 逻辑错误（所有游戏误显示 5.5.0），删除本次会话生成的测试数据库让其按修正逻辑重建。
+- 文件变更：新增/修改目标项目 `src/views/**`（RecordSubPageView、ToolWindowView、GeneralSettingView、ScreenshotSettingView、FileManageSettingView 等）、`src/components/GameStrip.vue`、`src/components/NavRail.vue`、`src/styles/global.scss`、`src-tauri/src/repositories/games.rs`、`docs/ASSET-LICENSES.txt/ASSET-LICENSES.md` 等；日志与 UI 对照文档已更新。
+- 验证结果：`pnpm build` 通过；`cargo check` 通过；`pnpm tauri build --no-bundle` 通过；最终 `pnpm tauri build` 生成 MSI 4.39 MiB / NSIS 3.26 MiB。运行态首页与设置页截图确认正常。
+- 遗留问题：背景仍为 CSS 渐变近似；大量外部 API/安装引擎/凭据/系统能力仍为 Placeholder；安装包未在干净环境安装验证。CUA 按名称绑定曾误启动系统已安装的原版 Starward（未被本任务关闭，需用户确认后才能处理）。
+
+### 2026-12-13 — Starward Tauri Edition：Computer Use 二次验收与公告联动修复
+
+- 用户询问是否用 Computer Use 复查。使用最终 Release 构建启动新项目，按 pid 精确绑定后逐项检查四个游戏。
+- 发现问题：首页公告列表写死为原神内容，切换游戏后标题版本变化但公告不变；修复 `LauncherView.vue` 为按 `currentGame.id` 动态生成公告数据。
+- 验证结果：重新 `pnpm tauri build` 通过（MSI 4.39 MiB / NSIS 3.26 MiB）；CUA 验证原神 5.5.0、星铁 3.2.0、绝区零 1.7.0、崩坏3 7.0.0 的版本与公告均正确对应；SQLite games 表四个版本正确。
+- 清理：停止测试进程，删除本次会话生成的临时截图与测试数据库。原版 Starward 用户数据未动。
+
+### 2026-12-13 — Starward Tauri Edition：抽卡页按原版 XAML 重做
+
+- 用户反馈抽卡界面差太远。读取原版 `GachaLogPage.xaml`、`GachaStatsCard.xaml`、`ZZZGachaStatsCard.xaml` 后确认原版是横向统计卡片布局，不是数据表格。
+- 重做 `src/views/gacha/GachaView.vue`：横向卡池统计卡、5★/4★/3★ 原版配色统计、Segmented 切换、物品列表（up!/保底）、UID 下拉、更新 SplitButton 菜单、设置 Flyout、物品统计侧栏；复用原版稀有度素材。
+- 修复标题与游戏头像栏重叠；Placeholder 提示统一中文。
+- CUA 验证：4★ 切换、更新下拉菜单、物品统计侧栏正常。
+- 最终 `pnpm tauri build` 通过（MSI 4.42 MiB / NSIS 3.28 MiB）。

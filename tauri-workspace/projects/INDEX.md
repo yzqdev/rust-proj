@@ -15,6 +15,7 @@
 | inknote | `F:\rust-proj\tauri-app\inknote` | 进行中（Electron → Tauri 2 迁移） | 2026-12-01 | `projects/inknote/` |
 | NetScope | `F:\rust-proj\tauri-app\NetScope` | 已完成初始实现（Tauri 2 网络扫描工具） | 2026-12-10 | 项目内 `README.md` / `MEMORY.md` / `known-issues.md` |
 | QuickNote | `F:\rust-proj\tauri-app\QuickNote` | 已完成初始实现（WPF → Tauri 2 迁移，构建/启动验证通过） | 2026-12-11 | `projects/QuickNote/` |
+| starward-tauri | `F:\rust-proj\tauri-app\starward-tauri` | 进行中（Starward → Tauri 2 完整迁移） | 2026-12-13 | `projects/starward-tauri/` |
 
 ## 路径匹配规则
 
